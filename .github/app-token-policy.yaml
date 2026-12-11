@@ -1,0 +1,38 @@
+# Which workflows may get GitHub App tokens for this repository through apify/actions/get-github-app-token.
+# Read from the default branch by https://github.com/apify/github-app-oidc-server, see its README for the format.
+# apify-open-source-release-bot has no organization permissions; every rule still lists explicit `permissions`.
+version: 1
+apps:
+  apify-open-source-release-bot:
+    # Opens and auto-merges the pull request with the updated formula.
+    - workflow: .github/workflows/update_formula.yaml
+      refs:
+        - refs/heads/main
+      environments:
+        - automation
+      events:
+        - workflow_dispatch
+      permissions:
+        contents: write
+        pull_requests: write
+
+    # apify-cli's release starts update_formula.yaml here after publishing a new version.
+    - repository: apify/apify-cli
+      workflow: .github/workflows/release.yaml
+      refs:
+        - refs/heads/master
+      environments:
+        - npm
+      events:
+        - workflow_dispatch
+      permissions:
+        actions: write
+
+    # Starts update_formula.yaml (`gh workflow run`) to bump Formula/mcpc.rb after an mcpc release.
+    - repository: apify/mcpc
+      workflow: .github/workflows/release.yml
+      refs: [refs/heads/main]
+      environments: [npm]
+      events: [workflow_dispatch]
+      permissions:
+        actions: write
