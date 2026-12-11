@@ -76,14 +76,26 @@ jobs:
       deployment: false
     permissions:
       contents: write
+      # For the Open Source Release Bot token.
+      id-token: write
 
     steps:
     - name: Checkout repository
       uses: actions/checkout@v3
 
+    # Opens and auto-merges the pull request. A pull request opened with the default GITHUB_TOKEN would not start the checks.
+    - name: Get Open Source Release Bot token
+      id: app-token
+      uses: apify/actions/get-github-app-token@fdcde7e606040a4668377b94402d43f37acd5b19 # v1.15.0
+      with:
+        app: apify-open-source-release-bot
+        permissions: |
+          contents: write
+          pull_requests: write
+
     - name: Update package version and commit result
       env:
-        GH_TOKEN: ${{ secrets.APIFY_SERVICE_ACCOUNT_GITHUB_TOKEN }}
+        GH_TOKEN: ${{ steps.app-token.outputs.token }}
       run: |
         set -o errexit
 
